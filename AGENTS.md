@@ -3,6 +3,59 @@
 ## Project
 
 RIPDPI is an Android VPN/proxy application for DPI (Deep Packet Inspection) bypass. It runs a local SOCKS5 proxy and VPN tunnel through in-repository Rust native modules.
+This repository also integrates the Magda Agent autonomous self-improvement loop (Jules).
+
+## Autonomous Self-Improvement Loop (Jules)
+
+This repository uses a Jules/Codex self-improvement loop for continuous improvement and testing.
+
+### Source Priority
+
+Before changing code, read these files in order:
+
+1. `agent_tasks.json`
+2. `docs/magda/jules_autonomous_loop.md`
+3. `docs/magda/cognitive_architecture.md`
+4. `AGENTS.md`
+5. `README.md`
+
+Use `agent_tasks.json` as the machine-readable source of truth.
+
+### Task Selection
+
+Use the Codex bridge when possible:
+
+```bash
+python -m magda_agent.codex_bridge validate
+python -m magda_agent.codex_bridge next-task
+python -m magda_agent.codex_bridge render-prompt
+```
+
+Pick the first task with status `todo` unless it is blocked by high/critical risk.
+
+### Risk Rules
+
+Do not modify these without explicit task permission and review:
+
+- `.github/workflows/**`
+- `requirements.txt`
+- Docker/deployment files
+- sandbox or code execution policy
+- secrets/env handling
+- auto-merge permissions
+- external messaging providers
+
+Keep one task id per PR.
+
+### Validation
+
+For manifest/docs/governance changes:
+
+```bash
+python scripts/validate_agent_tasks.py agent_tasks.json
+```
+
+For code changes, use standard Gradle/Rust test commands (see Build & Test below).
 
 ## Setup
 
@@ -44,15 +97,6 @@ RIPDPI is an Android VPN/proxy application for DPI (Deep Packet Inspection) bypa
 - **`:core:service`** -- Android VPN and proxy foreground services
 - **`:quality:detekt-rules`** -- Custom detekt rules (DI guardrails, Hilt ViewModel checks)
 - **`:baselineprofile`** -- Baseline profile generation for runtime performance
-
-### Current Diagnostics Surface
-
-- `quick_v1` automatic probing is used for user-triggered recommendations and hidden first-seen-network handover re-checks
-- `full_matrix_v1` Automatic Audit is a manual diagnostics workflow with rotating curated target cohorts, confidence/coverage assessment, and winners-first reporting
-- Strategy-probe progress is structured: active TCP/QUIC lane, candidate index/total, candidate id, and candidate label are exposed through the native progress contract
-- Strategy-probe reports now carry `auditAssessment` and `targetSelection`; export/share summaries include the selected audit cohort and coverage/confidence details
-- Automatic probing/audit is unavailable when `Use command line settings` is enabled because those workflows require isolated UI-config strategy trials
-- Remembered-network persistence is driven by validated recommendations; full-matrix audit results remain manual-apply only
 
 ## Native Code
 
@@ -158,5 +202,3 @@ Additional Rust/native skills in `.claude/skills/`:
 | `rust-security` | Auditing dependencies with cargo-audit, enforcing policies with cargo-deny, or reviewing RUSTSEC advisories |
 | `rust-unsafe` | Writing or reviewing unsafe Rust, auditing unsafe blocks, understanding raw pointers, or implementing safe abstractions over FFI |
 | `ws-tunnel-telegram` | Working with MTProto WebSocket tunnel for Telegram traffic, ripdpi-ws-tunnel crate, DC IP database, or obfuscated2 classification |
-
-Treat the tables above as an index only. The source of truth for each skill is its own `SKILL.md`.
