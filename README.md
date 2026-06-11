@@ -290,3 +290,10 @@ To enable signed release builds, configure these repository secrets:
 - `native/rust/crates/android-support`: Android logging and JNI support helpers
 
 Native integration details: [docs/native/README.md](docs/native/README.md)
+
+## Autonomous Improvement (Jules)
+
+RIPDPI integrates an autonomous self-improvement loop (Jules) that continuously works on the project:
+- **Task Management**: All tasks are defined in `agent_tasks.json`.
+- **Governance**: Guidelines for autonomous work are in `docs/magda/jules_autonomous_loop.md`.
+- **Codex Bridge**: A bridge for agent-assisted task execution is available via `python -m magda_agent.codex_bridge`.
